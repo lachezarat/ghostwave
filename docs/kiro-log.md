@@ -81,3 +81,9 @@ Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entr
 - **Result:** 13 slides with a consistent editorial-Halloween look for $1.07, in `docs/pitch/`. Each comparison-table mark was checked against the prompt, and all were correct. Two nits remain: invented dates on two slides, and one quote that says "knew" instead of "read". Slides with 3 references cost $0.081, not the $0.064 list price.
 - **Takeaway:** Generate a style board first and pass it as a reference to every slide; letting the model choose layouts gave better slides than our hand-made SVG mock.
 - **Quote:** "focus on prompting because the mock u created is terrible, let the model choose layouts"
+
+### 2026-12-04 16:28 · UI brainstorm in three quick rounds with the image model
+- **Kiro:** MCP
+- **What we did:** Used the same Flora project and the deck's style board to explore the main screen. Round 1 tried four directions (editorial paper, dark mode, swimlanes, a Google Wave homage). Round 2 tested the user's layout: navigation on the left, chat bubbles in the middle, waves on the right, and swimlanes as a Timeline toggle. Round 3 regenerated the two screens that drifted, using the good round 2 screens as references.
+- **Result:** Ten mocks for $0.74, kept in `docs/design/ui/` as visual direction, not final design. Passing finished screens back in as references fixed drift better than adding more rules to the prompt.
+- **Quote:** "keep in mind this is very quick visual brainstorming and not something that will end up using at 100%"
