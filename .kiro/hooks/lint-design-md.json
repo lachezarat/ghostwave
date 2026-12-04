@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint DESIGN.md after edits",
+      "trigger": "PostFileSave",
+      "description": "Runs Google's DESIGN.md linter whenever the agent saves DESIGN.md, and shows any errors or warnings to the agent.",
+      "matcher": "DESIGN\\.md$",
+      "action": {
+        "type": "command",
+        "command": "npx -y @google/design.md lint DESIGN.md",
+        "timeout": 120
+      }
+    }
+  ]
+}

@@ -87,3 +87,9 @@ Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entr
 - **What we did:** Used the same Flora project and the deck's style board to explore the main screen. Round 1 tried four directions (editorial paper, dark mode, swimlanes, a Google Wave homage). Round 2 tested the user's layout: navigation on the left, chat bubbles in the middle, waves on the right, and swimlanes as a Timeline toggle. Round 3 regenerated the two screens that drifted, using the good round 2 screens as references.
 - **Result:** Ten mocks for $0.74, kept in `docs/design/ui/` as visual direction, not final design. Passing finished screens back in as references fixed drift better than adding more rules to the prompt.
 - **Quote:** "keep in mind this is very quick visual brainstorming and not something that will end up using at 100%"
+
+### 2026-12-04 20:24 · DESIGN.md, ADRs and product docs before the spec
+- **Kiro:** steering, hook, MCP
+- **What we did:** Looked up Google's DESIGN.md spec, shadcn theming and assistant-ui through web search and Context7, then wrote a spec-compliant `DESIGN.md` (22 colors, 12 type levels, 40 component tokens, with shadcn variable mapping), 11 ADRs, a feature matrix, core user flows and a screens inventory. Added a `fileMatch` steering file for UI files and a PostFileSave hook that lints DESIGN.md.
+- **Result:** Google's linter reports 0 errors. Its one warning is a mismatch between the spec and the published CLI (`motion`). The research changed one choice: assistant-ui supports only system, user and assistant roles, so ADR 0010 uses shadcn's June 2026 chat components for the group chat.
+- **Quote:** "for the chat UI we use assistant-ui, idk.."
