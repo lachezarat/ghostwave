@@ -93,3 +93,15 @@ Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entr
 - **What we did:** Looked up Google's DESIGN.md spec, shadcn theming and assistant-ui through web search and Context7, then wrote a spec-compliant `DESIGN.md` (22 colors, 12 type levels, 40 component tokens, with shadcn variable mapping), 11 ADRs, a feature matrix, core user flows and a screens inventory. Added a `fileMatch` steering file for UI files and a PostFileSave hook that lints DESIGN.md.
 - **Result:** Google's linter reports 0 errors. Its one warning is a mismatch between the spec and the published CLI (`motion`). The research changed one choice: assistant-ui supports only system, user and assistant roles, so ADR 0010 uses shadcn's June 2026 chat components for the group chat.
 - **Quote:** "for the chat UI we use assistant-ui, idk.."
+
+### 2026-12-04 21:14 · wave-core requirements, checked by two goldfish
+- **Kiro:** spec, subagent, custom agent, MCP, PBT
+- **What we did:** Ran the requirements-first spec workflow for `wave-core`: 25 EARS requirements and 12 settled decisions. They cover identity without accounts, edit rights, the default Based_On when an agent holds no claim, and event numbering. Kiro checked Convex's transaction limits and Convex Auth's anonymous sign-in through Context7. It then ran two `goldfish` reviewers in parallel, with the comprehension and consistency lenses, each given only the file path and the lens.
+- **Result:** Both reviewers found, independently, that the default Based_On wording read with the spec's own glossary built Writer's draft on finding v2, so the demo's stale flag would never appear. They also caught global caps that didn't fit the Free plan figures in ADR 0001, non-demo wave deletion that conflicted with Accepted ADR 0002, and a Reference_Scene in which Writer would see the task as a ghost, unlike the mock. All 30 findings were fixed or recorded in `docs/reviews/2026-12-04-wave-core-requirements.md`. The 27 criteria marked "(property)" must be property-based tests (Requirement 25).
+- **Takeaway:** A reviewer with no context reads definitions literally. That is how one glossary entry was found to break the demo's main moment.
+- **Quote:** "lets do the spec now"
+
+### 2026-12-04 21:25 · Database reads, not function calls, are the tight Free plan limit
+- **Kiro:** spec, MCP
+- **What we did:** Checked the wave-core requirements' budget against the Convex limits page read through the Parallel search MCP server earlier today.
+- **Result:** The budget counts function calls and storage. The Free plan also caps database I/O at 1 GB a month (docs.convex.dev/production/state/limits, checked 2026-12-04). A design where every write re-reads the whole wave would exceed that long before the function-call budget runs out. Carried into the design phase as a constraint.
