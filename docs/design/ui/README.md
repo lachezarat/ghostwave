@@ -20,3 +20,14 @@ Model slips to fix in later rounds:
 - B attributes the correction to Researcher, and D attributes it to an author called "Ghost".
 - D uses the orange accent on "Done".
 - C's read line starts from the "Done" card instead of "Finding v1".
+
+# Round 2: two sidebars, chat in the middle
+
+Navigation and participants on the left, chat bubbles in the middle, the list of waves on the right, and swimlanes as a "Timeline" toggle. References were the style board plus A, D or C. The round cost $0.324.
+
+![Live](r2-1-live.png)
+![History, chat, as Writer](r2-2-history-chat.png)
+![History, timeline, as Writer](r2-3-history-timeline.png)
+![Stale flag details](r2-4-stale-details.png)
+
+Keep: the live view (1) and the timeline (3). Redo: 2 fell back to rows instead of bubbles. 4 fell back to the D layout: the slogan leaked, the correction is credited to "Ghost", and there is an invented extra message and a second scrubber. Also: invented 2024 dates, real outlet names on the source chips, and a green "Done" pill that is off-brand.
