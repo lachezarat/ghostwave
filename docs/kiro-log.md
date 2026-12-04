@@ -49,3 +49,9 @@ Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entr
 - **What we did:** Picked the name Ghostwave, created the public repo `lachezarat/ghostwave` with an MIT license, and moved the pre-Kiro brainstorm to `docs/brainstorm/` with an "archived" note.
 - **Result:** After a session restart, the UserPromptSubmit hook captured prompts as planned. Its raw log stays local through `.gitignore`. A name search found other GhostWaves (an iOS exploit kit from November 2026, a radar company, a Halloween-themed music player), none in this space.
 - **Quote:** "headline: Ghostwave"
+
+### 2026-12-04 13:53 · Scout's first run: every feature has prior art
+- **Kiro:** custom agent, MCP
+- **What we did:** Sent the `scout` custom agent, as a background workflow, to verify the Exa leads and fold in the finished Parallel deep-research report. It wasn't allowed to start new billable runs.
+- **Result:** Scout overturned the Exa run's main conclusion. MafiaScope (arXiv 2607.10645) already replays a multi-agent Mafia game from one agent's view, and SpecManager already badges documents "stale" when an upstream one changes. Every one of Ghostwave's six features has prior art; none of the tools checked combine them around one task shared by humans and agents. The main session checked MafiaScope, SpecManager, agentplay and Agent Room against their own pages. Report: `docs/research/2026-12-04-competitors.md`.
+- **Takeaway:** A second pass told to prove the team wrong found what a broad search run missed.
