@@ -1,0 +1,15 @@
+# Kiroween rule: never ignore .kiro/. Judges must see the specs, steering and hooks.
+
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Raw prompt capture from .kiro/hooks/log-prompts.json (stays local)
+*.local.md
+
+# Raw research-tool output: unverified leads. Curated reports live in docs/research/.
+docs/research/raw/

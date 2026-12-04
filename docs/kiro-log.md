@@ -1,0 +1,51 @@
+# Kiro build log · Kiroween 2026
+
+Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entries are tagged by Kiro feature. The format and the `/kiro-log` command are in `.kiro/skills/kiro-log/SKILL.md`.
+
+### 2026-12-04 08:26 · Brainstorm before Kiro
+- **Kiro:** none yet
+- **What we did:** Brainstormed the idea outside Kiro and saved eight briefing docs (brief, requirements, design, tasks, steering, data contracts, demo script, prior art) as context.
+- **Result:** "Wave for Agents": Google Wave's playback and read state rebuilt for AI agent teams, aimed at the Resurrection category.
+
+### 2026-12-04 08:35 · First Kiro pass: rules vs. plan
+- **Kiro:** IDE
+- **What we did:** Asked Kiro to read the official rules and the briefing docs, then suggest how to continue.
+- **Result:** The plan added `/.kiro` as task T8 near the end, but the rules require it at the repo root to show specs, hooks and steering, so the specs should drive the build from the start. Also missing: a LICENSE, a hosted URL for judges, a video under 3:00. The data contract had no event for reads, joins or rejected claims, though requirements R1, R9 and R10 depend on them.
+- **Takeaway:** Read the rules with the agent before writing a spec.
+
+### 2026-12-04 09:30 · Prior-art check overturned the brief's novelty claims
+- **Kiro:** IDE, subagent
+- **What we did:** Ran two subagents in parallel: a research agent to verify prior art and citations, and the introspect agent for Kiro feature facts.
+- **Result:** Per-message read receipts for agents already exist (MCP Agent Mail; Zulip since 6.0). Claim-based duplicate blocking exists (Claude Code agent teams, Beads, AgentRoom). A Google Wave revival for agents exists (wavelet). The brief cited Motif's arXiv ID (2607.10531) for AgentRoom, which is really 2608.23740. The open gap: replaying what each agent knew when it acted.
+- **Takeaway:** Have the agent verify a brainstorm's claims with sources before turning them into a spec.
+
+### 2026-12-04 09:37 · A build log that maintains itself
+- **Kiro:** steering, skill, hook
+- **What we did:** Added an always-on steering rule (when to log), a `kiro-log` skill (entry format, `/kiro-log` to distill), and a UserPromptSubmit command hook that copies each prompt into a local raw log.
+- **Result:** No extra agent turns: the shell hook costs no credits and the skill loads only when needed. From the hook docs: IDE 1.0 can't create manual hooks, and file-save hooks fire only on agent edits.
+- **Quote:** "can we add a skills/rule that updates this file while we are chatting?"
+
+### 2026-12-04 10:19 · Competitor and open-protocol research
+- **Kiro:** subagent, MCP
+- **What we did:** Ran two research subagents in parallel: one on competitors, one on Matrix and other open protocols. The competitor subagent aborted, so the main agent reran those searches through the Parallel search MCP server.
+- **Result:** Group chats of people and agents are now common (Grok Bot, OpenAI dots, Dust, Slack Code, Ando, Alook). Grok Bot's docs use the same Researcher/Writer/Reviewer launch example as our demo and warn that parallel handoffs create duplicate work. None we found replays what each agent knew. Matrix fits as an open transport, but it keeps only each user's latest read receipt, has no compare-and-set for claims, and only lets authors edit.
+- **Takeaway:** When a subagent fails, the same MCP tools still work from the main chat.
+
+### 2026-12-04 13:37 · Goldfish and scout, two custom agents after Google's EGM
+- **Kiro:** custom agent, steering
+- **What we did:** Added two custom agents in `.kiro/agents/`, adapted from Google's Elephant-Goldfish Model. `goldfish` is a read-only reviewer that sees only the document under review. `scout` is a web researcher that can write only to `docs/research/` and must ask before it starts a billable research run. A `review-loop` steering file makes the main chat the lead (the "elephant") and says when to call each agent.
+- **Result:** Both agents were available as workspace agents in the same session, with no restart. Scout's first job runs as a background workflow that verifies the competitor research.
+- **Takeaway:** Brief a fresh-eyes reviewer with only a file path and a lens. Any explanation in the brief defeats the point.
+- **Quote:** "at least lead/reviewer maybe?"
+
+### 2026-12-04 13:37 · Deep research through MCP: what's new and what isn't
+- **Kiro:** MCP
+- **What we did:** Ran an Exa agent run (high effort, 60 searches, $0.50) that filled an output schema for 19 products, and started a Parallel deep-research run (ultra) on replay, stale work and failure attribution.
+- **Result:** The Exa run found no product that replays a multi-agent session as one agent saw it. The other pieces exist separately: enforced claims (Claude Code agent teams, AgentRoom), playback (Agent Replay, OpenHands) and stale-input checks (Auditable AI). Those last leads are unverified until scout checks them. The evaluation angle has numbers behind it: the best automated method names the agent behind a multi-agent failure 53.5% of the time and the step 14.2% of the time (Who&When, ICML 2025).
+- **Takeaway:** Give a research run an exclusion list of what you already know and a schema for the answer, so it spends its budget on new leads.
+
+### 2026-12-04 13:37 · Named Ghostwave, repo public
+- **Kiro:** IDE, hook
+- **What we did:** Picked the name Ghostwave, created the public repo `lachezarat/ghostwave` with an MIT license, and moved the pre-Kiro brainstorm to `docs/brainstorm/` with an "archived" note.
+- **Result:** After a session restart, the UserPromptSubmit hook captured prompts as planned. Its raw log stays local through `.gitignore`. A name search found other GhostWaves (an iOS exploit kit from November 2026, a radar company, a Halloween-themed music player), none in this space.
+- **Quote:** "headline: Ghostwave"

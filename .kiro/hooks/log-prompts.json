@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Log prompts for the build log",
+      "trigger": "UserPromptSubmit",
+      "description": "Copies each prompt into docs/prompt-log.local.md (gitignored) as raw material for docs/kiro-log.md. Shell only, so it costs no credits. Prints nothing and never blocks the prompt.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/scripts/log-prompt.mjs",
+        "timeout": 10
+      }
+    }
+  ]
+}
