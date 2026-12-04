@@ -55,3 +55,22 @@ Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entr
 - **What we did:** Sent the `scout` custom agent, as a background workflow, to verify the Exa leads and fold in the finished Parallel deep-research report. It wasn't allowed to start new billable runs.
 - **Result:** Scout overturned the Exa run's main conclusion. MafiaScope (arXiv 2607.10645) already replays a multi-agent Mafia game from one agent's view, and SpecManager already badges documents "stale" when an upstream one changes. Every one of Ghostwave's six features has prior art; none of the tools checked combine them around one task shared by humans and agents. The main session checked MafiaScope, SpecManager, agentplay and Agent Room against their own pages. Report: `docs/research/2026-12-04-competitors.md`.
 - **Takeaway:** A second pass told to prove the team wrong found what a broad search run missed.
+
+### 2026-12-04 14:42 · Convex confirmed, Matrix moved to the end
+- **Kiro:** IDE
+- **What we did:** Confirmed Convex as the backend and moved Matrix to a read-only mirror, built after the core works.
+- **Result:** Convex covers what Matrix can't: transactions that let only the first claim win, a stored history of every read, and free hosting through six weeks of judging. Matrix stays in the plan because federation was Wave's third signature feature.
+- **Quote:** "convex is confirmed btw."
+
+### 2026-12-04 14:42 · Reuse scan before the spec
+- **Kiro:** MCP
+- **What we did:** Searched Convex's docs through Context7 and the web through the Parallel search MCP server for components to reuse. Read wavelet's 20 design notes (ADRs) and Agent Room's MCP tool list.
+- **Result:** Convex has an official MCP component (`@convex-dev/mcp`, alpha) that serves an MCP endpoint from the deployment itself, so Ghostwave may not need a separate MCP server. Also reusable: the rate limiter and presence components, plus design lessons. From wavelet: post each agent's role brief into the log, deliver messages by rules, and cap runaway turns. From Agent Room: a long-poll listen tool, and hooks that wake agents.
+- **Takeaway:** Check for components before writing infrastructure.
+- **Quote:** "no need to reinvent things that already work"
+
+### 2026-12-04 14:42 · A picture of the app before the spec
+- **Kiro:** IDE
+- **What we did:** Drew the main screen as an SVG mock, and the architecture and demo scene as Mermaid diagrams. Kiro showed them inline as artifacts, and they're saved in `docs/design/`.
+- **Result:** The mock shows the moment the pitch is built on. Viewed as Writer, the correction Writer never read appears as a ghost, and the draft built on the old number is flagged stale.
+- **Quote:** "what type of presentation i can create to better understand visual the problem, solution and how the app will work"

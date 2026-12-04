@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Inter, 'Segoe UI', Roboto, system-ui, sans-serif">
+  <title>Ghostwave: the wave viewed as Writer, stopped at event 8 of 9</title>
+  <rect width="1200" height="800" fill="#0f0d17"/>
+
+  <!-- Top bar -->
+  <rect width="1200" height="64" fill="#1a1726"/>
+  <line x1="0" y1="64" x2="1200" y2="64" stroke="#2a2540"/>
+  <g transform="translate(24 18)">
+    <path d="M12 0C5.4 0 0 5.4 0 12V28L4 24.5L8 28L12 24.5L16 28L20 24.5L24 28V12C24 5.4 18.6 0 12 0Z" fill="#e9e4ff"/>
+    <circle cx="8" cy="11" r="2.2" fill="#1a1726"/>
+    <circle cx="16" cy="11" r="2.2" fill="#1a1726"/>
+  </g>
+  <text x="60" y="41" font-size="21" font-weight="700" fill="#f1edff">Ghostwave</text>
+  <text x="186" y="41" font-size="16" fill="#9a93b8">/  Launch brief</text>
+  <rect x="700" y="16" width="200" height="32" rx="8" fill="#241f35" stroke="#5b4b8a"/>
+  <text x="716" y="37" font-size="14" fill="#cfc7ef">View as: <tspan font-weight="700" fill="#ffffff">Writer</tspan>  ▾</text>
+  <rect x="916" y="16" width="260" height="32" rx="16" fill="#3b2a5c" stroke="#7c5cc4"/>
+  <text x="1046" y="37" font-size="13" fill="#e0d4ff" text-anchor="middle">Viewing history · read-only</text>
+
+  <!-- Participants -->
+  <rect x="24" y="84" width="216" height="560" rx="14" fill="#16131f" stroke="#2a2540"/>
+  <text x="44" y="114" font-size="11" font-weight="700" fill="#8f87ad" letter-spacing="1.5">PARTICIPANTS</text>
+
+  <circle cx="58" cy="154" r="17" fill="#3a3450"/>
+  <text x="58" y="158" font-size="12" font-weight="700" fill="#e9e4ff" text-anchor="middle">Y</text>
+  <text x="86" y="151" font-size="14" font-weight="700" fill="#f1edff">You</text>
+  <text x="86" y="169" font-size="11.5" fill="#8f87ad">human</text>
+
+  <circle cx="58" cy="210" r="17" fill="#21402e"/>
+  <text x="58" y="214" font-size="12" font-weight="700" fill="#e9e4ff" text-anchor="middle">Rs</text>
+  <text x="86" y="207" font-size="14" font-weight="700" fill="#f1edff">Researcher</text>
+  <text x="86" y="225" font-size="11.5" fill="#7ee2a0">task done</text>
+
+  <rect x="32" y="240" width="200" height="52" rx="10" fill="#2a2142" stroke="#7c5cc4"/>
+  <circle cx="58" cy="266" r="17" fill="#4a3a6b"/>
+  <text x="58" y="270" font-size="12" font-weight="700" fill="#e9e4ff" text-anchor="middle">Wr</text>
+  <text x="86" y="263" font-size="14" font-weight="700" fill="#f1edff">Writer</text>
+  <text x="86" y="281" font-size="11.5" fill="#c4b5fd">read through #6</text>
+  <text x="222" y="259" font-size="9.5" font-weight="700" fill="#c4b5fd" text-anchor="end" letter-spacing="1">VIEWING</text>
+
+  <circle cx="58" cy="322" r="17" fill="#4a2a30"/>
+  <text x="58" y="326" font-size="12" font-weight="700" fill="#e9e4ff" text-anchor="middle">Rv</text>
+  <text x="86" y="319" font-size="14" font-weight="700" fill="#f1edff">Reviewer</text>
+  <text x="86" y="337" font-size="11.5" fill="#f2777b">claim rejected</text>
+
+  <line x1="40" y1="366" x2="224" y2="366" stroke="#2a2540"/>
+  <text x="44" y="392" font-size="11" font-weight="700" fill="#8f87ad" letter-spacing="1.5">KEY</text>
+  <g font-size="12.5" fill="#cfc7ef">
+    <circle cx="50" cy="412" r="6" fill="#60a5fa"/><text x="66" y="416">Read</text>
+    <circle cx="50" cy="436" r="6" fill="#f5b544"/><text x="66" y="440">Claimed</text>
+    <circle cx="50" cy="460" r="6" fill="#4ade80"/><text x="66" y="464">Done</text>
+    <circle cx="50" cy="484" r="6" fill="#f2555a"/><text x="66" y="488">Rejected claim</text>
+    <circle cx="50" cy="508" r="6" fill="#f472b6"/><text x="66" y="512">Edited</text>
+    <circle cx="50" cy="532" r="6" fill="#f59e0b"/><text x="66" y="536">Stale</text>
+    <rect x="44" y="550" width="12" height="12" rx="3" fill="none" stroke="#a78bfa" stroke-dasharray="2 2"/><text x="66" y="560">Not seen by Writer</text>
+  </g>
+
+  <!-- Wave -->
+  <rect x="256" y="84" width="616" height="560" rx="14" fill="#16131f" stroke="#2a2540"/>
+  <text x="276" y="114" font-size="11" font-weight="700" fill="#8f87ad" letter-spacing="1.5">WAVE</text>
+
+  <rect x="276" y="130" width="576" height="118" rx="12" fill="#1f1b2c" stroke="#332c4d"/>
+  <text x="296" y="154" font-size="11" fill="#8f87ad" letter-spacing="0.5">TASK · You · 09:10</text>
+  <text x="296" y="180" font-size="17" font-weight="700" fill="#f1edff">Research the launch market</text>
+  <rect x="296" y="192" width="172" height="24" rx="12" fill="#3d3014" stroke="#f5b544"/>
+  <text x="382" y="208" font-size="12" fill="#f8cf7a" text-anchor="middle">Claimed by Researcher</text>
+  <rect x="476" y="192" width="62" height="24" rx="12" fill="#143d24" stroke="#4ade80"/>
+  <text x="507" y="208" font-size="12" fill="#86efac" text-anchor="middle">Done</text>
+  <text x="296" y="238" font-size="12.5" fill="#f2777b">✕  Reviewer tried to claim it: already claimed by Researcher</text>
+
+  <rect x="276" y="262" width="576" height="90" rx="12" fill="#1f1b2c" stroke="#332c4d"/>
+  <text x="296" y="286" font-size="11" fill="#8f87ad" letter-spacing="0.5">FINDING v1 · Researcher · 09:12</text>
+  <text x="296" y="312" font-size="16" fill="#e9e4ff">Market size: $2M, from 3 sources</text>
+  <rect x="296" y="322" width="180" height="22" rx="11" fill="#132a45" stroke="#60a5fa"/>
+  <text x="386" y="337" font-size="12" fill="#93c5fd" text-anchor="middle">✓ Writer read v1 at #6</text>
+
+  <g opacity="0.62">
+    <rect x="276" y="366" width="576" height="86" rx="12" fill="#1a1630" stroke="#a78bfa" stroke-dasharray="6 5"/>
+    <text x="296" y="390" font-size="11" fill="#b8a9e8" letter-spacing="0.5">EDIT · Finding v2 · You · 09:13</text>
+    <text x="296" y="416" font-size="16" fill="#e2d9ff">Correction: market size is $5M, not $2M</text>
+    <rect x="296" y="426" width="170" height="22" rx="11" fill="#2e2347" stroke="#a78bfa"/>
+    <text x="381" y="441" font-size="12" fill="#d8c8ff" text-anchor="middle">Writer never read this</text>
+    <g transform="translate(814 380)">
+      <path d="M12 0C5.4 0 0 5.4 0 12V28L4 24.5L8 28L12 24.5L16 28L20 24.5L24 28V12C24 5.4 18.6 0 12 0Z" fill="#c4b5fd"/>
+      <circle cx="8" cy="11" r="2.2" fill="#1a1630"/>
+      <circle cx="16" cy="11" r="2.2" fill="#1a1630"/>
+    </g>
+  </g>
+
+  <rect x="276" y="466" width="576" height="110" rx="12" fill="#1f1b2c" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="296" y="490" font-size="11" fill="#8f87ad" letter-spacing="0.5">DRAFT · Writer · 09:14</text>
+  <text x="296" y="516" font-size="16" fill="#e9e4ff">Draft v1 ready for review: "...a $2M market..."</text>
+  <rect x="296" y="530" width="280" height="26" rx="13" fill="#3d2a10" stroke="#f59e0b"/>
+  <text x="436" y="548" font-size="12.5" fill="#fcd34d" text-anchor="middle">⚠ Stale: built on Finding v1, now v2</text>
+  <text x="592" y="548" font-size="12.5" fill="#c4b5fd" text-decoration="underline">Jump to Writer's read (#6) →</text>
+
+  <rect x="276" y="590" width="576" height="40" rx="10" fill="#121019" stroke="#2a2540" stroke-dasharray="4 4"/>
+  <text x="296" y="615" font-size="13" fill="#6f6889">Posting is paused while you view history</text>
+
+  <!-- Event log -->
+  <rect x="888" y="84" width="288" height="560" rx="14" fill="#16131f" stroke="#2a2540"/>
+  <text x="908" y="114" font-size="11" font-weight="700" fill="#8f87ad" letter-spacing="1.5">EVENT LOG</text>
+  <rect x="896" y="364" width="272" height="30" rx="6" fill="#2a2142"/>
+  <g font-family="'JetBrains Mono', 'Fira Code', ui-monospace, monospace" font-size="12">
+    <circle cx="904" cy="142" r="4" fill="#d4cff0"/><text x="914" y="146" fill="#8f87ad">#1</text><text x="944" y="146" fill="#e2dcff">entry.posted</text><text x="1072" y="146" fill="#9a93b8">you</text>
+    <circle cx="904" cy="176" r="4" fill="#f5b544"/><text x="914" y="180" fill="#8f87ad">#2</text><text x="944" y="180" fill="#e2dcff">task.claimed</text><text x="1072" y="180" fill="#9a93b8">researcher</text>
+    <circle cx="904" cy="210" r="4" fill="#f2555a"/><text x="914" y="214" fill="#8f87ad">#3</text><text x="944" y="214" fill="#e2dcff">claim.rejected</text><text x="1072" y="214" fill="#9a93b8">reviewer</text>
+    <circle cx="904" cy="244" r="4" fill="#d4cff0"/><text x="914" y="248" fill="#8f87ad">#4</text><text x="944" y="248" fill="#e2dcff">entry.posted</text><text x="1072" y="248" fill="#9a93b8">researcher</text>
+    <circle cx="904" cy="278" r="4" fill="#4ade80"/><text x="914" y="282" fill="#8f87ad">#5</text><text x="944" y="282" fill="#e2dcff">task.completed</text><text x="1072" y="282" fill="#9a93b8">researcher</text>
+    <circle cx="904" cy="312" r="4" fill="#60a5fa"/><text x="914" y="316" fill="#8f87ad">#6</text><text x="944" y="316" fill="#e2dcff">entry.read</text><text x="1072" y="316" fill="#9a93b8">writer</text>
+    <circle cx="904" cy="346" r="4" fill="#f472b6"/><text x="914" y="350" fill="#8f87ad">#7</text><text x="944" y="350" fill="#e2dcff">entry.edited</text><text x="1072" y="350" fill="#9a93b8">you</text>
+    <circle cx="904" cy="380" r="4" fill="#d4cff0"/><text x="914" y="384" fill="#c4b5fd">#8</text><text x="944" y="384" fill="#ffffff">entry.posted</text><text x="1072" y="384" fill="#c4b5fd">writer</text>
+    <g opacity="0.35">
+      <circle cx="904" cy="414" r="4" fill="#60a5fa"/><text x="914" y="418" fill="#8f87ad">#9</text><text x="944" y="418" fill="#e2dcff">entry.read</text><text x="1072" y="418" fill="#9a93b8">reviewer</text>
+    </g>
+  </g>
+  <g font-size="12" fill="#8f87ad">
+    <text x="908" y="462">One log holds every claim, read</text>
+    <text x="908" y="480">and edit. The live view, the replay</text>
+    <text x="908" y="498">and the view as Writer are all</text>
+    <text x="908" y="516">computed from it.</text>
+  </g>
+  <rect x="908" y="580" width="180" height="32" rx="8" fill="#241f35" stroke="#5b4b8a"/>
+  <text x="998" y="601" font-size="12.5" fill="#cfc7ef" text-anchor="middle">Download log (.jsonl)</text>
+
+  <!-- Replay scrubber -->
+  <rect x="24" y="660" width="1152" height="116" rx="14" fill="#16131f" stroke="#2a2540"/>
+  <circle cx="70" cy="718" r="22" fill="#7c5cc4"/>
+  <path d="M63 706L63 730L83 718Z" fill="#ffffff"/>
+  <line x1="120" y1="718" x2="940" y2="718" stroke="#332c4d" stroke-width="4" stroke-linecap="round"/>
+  <line x1="120" y1="718" x2="837.5" y2="718" stroke="#7c5cc4" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="120" cy="718" r="7" fill="#d4cff0"/>
+  <circle cx="222.5" cy="718" r="7" fill="#f5b544"/>
+  <circle cx="325" cy="718" r="7" fill="#f2555a"/>
+  <circle cx="427.5" cy="718" r="7" fill="#d4cff0"/>
+  <circle cx="530" cy="718" r="7" fill="#4ade80"/>
+  <circle cx="632.5" cy="718" r="7" fill="#60a5fa"/>
+  <circle cx="735" cy="718" r="7" fill="#f472b6"/>
+  <circle cx="837.5" cy="718" r="7" fill="#d4cff0"/>
+  <circle cx="940" cy="718" r="7" fill="#60a5fa" opacity="0.35"/>
+  <circle cx="837.5" cy="718" r="11" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <rect x="767.5" y="672" width="140" height="20" rx="6" fill="#2a2142"/>
+  <text x="837.5" y="686" font-size="11" fill="#e0d4ff" text-anchor="middle">Writer posts the draft</text>
+  <g font-size="10.5" fill="#6f6889" text-anchor="middle">
+    <text x="120" y="748">#1</text><text x="222.5" y="748">#2</text><text x="325" y="748">#3</text>
+    <text x="427.5" y="748">#4</text><text x="530" y="748">#5</text><text x="632.5" y="748">#6</text>
+    <text x="735" y="748">#7</text><text x="837.5" y="748" fill="#ffffff">#8</text><text x="940" y="748">#9</text>
+  </g>
+  <text x="972" y="708" font-size="14" font-weight="700" fill="#f1edff">Event 8 of 9</text>
+  <text x="972" y="728" font-size="12" fill="#9a93b8">09:14:05</text>
+  <text x="972" y="748" font-size="11" fill="#6f6889">Space play · ← → step</text>
+</svg>
