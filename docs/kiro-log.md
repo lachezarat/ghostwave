@@ -74,3 +74,10 @@ Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entr
 - **What we did:** Drew the main screen as an SVG mock, and the architecture and demo scene as Mermaid diagrams. Kiro showed them inline as artifacts, and they're saved in `docs/design/`.
 - **Result:** The mock shows the moment the pitch is built on. Viewed as Writer, the correction Writer never read appears as a ghost, and the draft built on the old number is flagged stale.
 - **Quote:** "what type of presentation i can create to better understand visual the problem, solution and how the app will work"
+
+### 2026-12-04 16:08 · A 13-slide pitch deck through the Flora MCP server
+- **Kiro:** MCP, skill
+- **What we did:** Connected the Flora MCP server after an auth step and a restart. Following its `flora-batch-generate` skill, we made a style guide board with GPT Image 2.5 Sunburst. Slides 1–2 were made with the board as a reference. After the user checked them, 11 more were made in one batch, each using the board and slides 1–2 as references. Kiro opened every slide to check its text.
+- **Result:** 13 slides with a consistent editorial-Halloween look for $1.07, in `docs/pitch/`. Each comparison-table mark was checked against the prompt, and all were correct. Two nits remain: invented dates on two slides, and one quote that says "knew" instead of "read". Slides with 3 references cost $0.081, not the $0.064 list price.
+- **Takeaway:** Generate a style board first and pass it as a reference to every slide; letting the model choose layouts gave better slides than our hand-made SVG mock.
+- **Quote:** "focus on prompting because the mock u created is terrible, let the model choose layouts"
