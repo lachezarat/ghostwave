@@ -12,7 +12,7 @@ Two later specs build on it:
 
 Out of scope: screens and styling, the MCP transport and agent prompts, user accounts and invites, Matrix, evaluation features, and mobile.
 
-Sources: ADRs 0001 to 0007 and 0011 in `docs/adr/`, the feature matrix (`docs/product/feature-matrix.md`), the user flows (`docs/product/user-flows.md`), the demo scene (`docs/design/README.md`) and the Voice & Content Strategy section of `DESIGN.md`. Accepted ADRs are fixed. Proposed ADRs are the current plan, and this spec settles the open points listed below.
+Sources: ADRs 0001 to 0007, 0011 and 0012 in `docs/adr/`, the feature matrix (`docs/product/feature-matrix.md`), the user flows (`docs/product/user-flows.md`), the demo scene (`docs/design/README.md`) and the Voice & Content Strategy section of `DESIGN.md`. Accepted ADRs are fixed. Proposed ADRs are the current plan, and this spec settles the open points listed below. ADRs 0001 and 0011, both updated on 2026-12-05, name Convex Cloud's Starter plan for production, as described under Limits.
 
 Wording: an agent "received or read" an entry. This spec never says that an agent "knew" or "understood" anything. Replay recomputes the wave's state from the recorded events; it never re-runs an agent or a model.
 
@@ -21,7 +21,7 @@ Wording: an agent "received or read" an entry. This spec never says that an agen
 | # | Question | Decision | Why |
 |---|---|---|---|
 | D1 | Who can edit an entry? | The Human_Participant can edit any entry. An Agent_Participant can edit only the entries it posted. Every edit names the revision it changes. An edit made from an older revision is refused with `edit_conflict`, unless the edit's text already equals the current text, in which case it succeeds without a new event. | The demo needs the Human_Participant to correct Researcher's finding. The revision check keeps a participant from overwriting a correction that participant never received. The same-text case lets a retried edit succeed. |
-| D2 | How is a visitor kept from changing another visitor's wave? | Each browser profile gets a Visitor_Session from Wave_Core, without an account. The session that creates a wave, or that a Demo_Wave is created for, is the wave's Owner. Only the Owner can change the wave from a browser. Anyone with a wave's link can view the wave read-only, so shared replay links (wave-ui's `?at=N` URLs) keep working. Agents act only through Internal_Operations; their API keys belong to wave-agents. | One session per browser gives rate limits a per-visitor key, and a per-wave secret would not. Reuse candidate for the design: Convex Auth's anonymous sign-in ([provider docs](https://labs.convex.dev/auth/api_reference/providers/Anonymous)). Fallback: a random session token issued by Wave_Core. |
+| D2 | How is a visitor kept from changing another visitor's wave? | Each browser profile gets a Visitor_Session from Wave_Core, without an account. The session that creates a wave, or that a Demo_Wave is created for, is the wave's Owner. Only the Owner can change the wave from a browser. Anyone with a wave's link can view the wave read-only, so shared replay links (wave-ui's `?at=N` URLs) keep working. Agents act only through Internal_Operations; their API keys belong to wave-agents. | One session per browser gives rate limits a per-visitor key, and a per-wave secret would not. The Visitor_Session is a random token issued by Wave_Core, built with `convex-helpers` sessions: Wave_Core generates the id and the browser only stores it. Convex Auth's anonymous sign-in is not used, because Convex Auth 2.0.0 removed it ([CHANGELOG](https://github.com/get-convex/convex-auth/blob/main/CHANGELOG.md), checked 2026-12-05). |
 | D3 | What is the default Based_On when an agent holds no claim? | One pair per entry named in the agent's `entry.read` events since the agent's latest join, each with the highest revision those reads name. With a claim, ADR 0005's default stays: the same rule over the reads since the claim on the agent's Current_Task began, including entries delivered with the claim. A Based_On the agent passes may name any revision in the agent's Read_Set, so it can widen the default as well as narrow it. ADR 0005 mentions only narrowing. | In the Reference_Scene, Writer holds no claim when it drafts. "Since the agent's previous post" was rejected because a status message such as "On it" would drop the finding from the draft's Based_On. Allowing a wider list lets an agent name inputs that the default window misses. |
 | D4 | Do `wave.created` and joins take event numbers? | Yes. Every event takes the next seq, and `wave.created` is #1. Joins and reads are numbered too. In the Reference_Scene, the mock's #6 (Writer's read of the finding), #7 (the correction) and #8 (the draft) become #12, #13 and #14. | One numbering makes "replay at N" mean the first N events. UF5, UF6 and `docs/design/README.md` still use the mock's numbers, so wave-ui must update them. |
 | D5 | How does the person enter a wave? | `wave.created` creates the Human_Participant (You). There is no join event for the Human_Participant, who never leaves. | Without accounts and invites, each wave has exactly one person, acting for the Owner. |
@@ -32,12 +32,16 @@ Wording: an agent "received or read" an entry. This spec never says that an agen
 | D10 | Stale per revision | Based_On is stored for each revision, so an edit built on current revisions clears the Stale_Flag. A reviewed Stale_Flag stays in the state, marked reviewed, and returns to not reviewed if a changed entry changes again. A review names the revisions the Human_Participant was shown, and is refused with `flag_changed` if those are no longer current. | A revision is what an agent built on. A review must not cover a second correction that nobody was shown. |
 | D11 | Retention | Only Demo_Waves are deleted, 24 hours after creation (ADR 0011). Other waves stay, and Max_Non_Demo_Total_Bytes caps their total size. Single events are never changed or deleted. | ADR 0002 keeps every event, and ADR 0011 deletes whole demo waves. Deleting other waves would need a new ADR. |
 | D12 | Based_On for the Human_Participant | Always empty. | Human reads aren't recorded (ADR 0004), so there is nothing to build on. |
+| D13 | What happens to stored waves when a rule or limit changes? | `wave.created` records a Rules_Version, and Wave_Core and the Fold check each wave against the acceptance rules and limits of that version. Once production holds data, a rule or limit may only get looser within a Rules_Version. A tightening needs a new Rules_Version, which applies to new waves only. | The Fold checks every past event against the acceptance rules (Requirement 2.12). Tightening a rule in place, such as lowering Max_Entry_Chars, would make a stored wave that was legal when written raise a Log_Error. |
 
 Known limits of these decisions:
 - A visitor who clears the browser's site data gets a new Visitor_Session, loses edit access to earlier waves and gets fresh per-visitor limits. The global caps in Requirement 22 bound the total.
 - Anyone who has a wave's link can view the wave.
-- Opening a wave is a read and has no rate limit, so repeated loads of large waves use up the monthly transfer budget in ADR 0001.
+- Opening a wave is a read and has no rate limit, so repeated loads of large waves add database I/O, which the Starter plan bills past its included 1 GB a month.
+- The 24-hour global caps in Requirement 22 count per Cap_Window, because Convex's Rate Limiter component offers fixed-window and token-bucket limits and no exact rolling window. Up to twice a cap can therefore pass within a rolling 24 hours around a window boundary.
 - When Max_Non_Demo_Total_Bytes is reached, non-demo waves accept no more events until the Operator deletes waves.
+- Max_Non_Demo_Total_Bytes is checked against the Non_Demo_Total, which Wave_Core recomputes every Total_Sweep_Interval instead of on every write, because one shared counter written by every non-demo write would make those writes conflict with each other and retry. The total Serialized_Size of non-demo waves can therefore pass Max_Non_Demo_Total_Bytes by the non-demo growth of one Total_Sweep_Interval before non-demo waves stop accepting events.
+- A visitor who reaches a demo cap sees the Canonical_Demo_Wave instead of a new Demo_Wave. The Canonical_Demo_Wave is a fixed recording of the Reference_Scene, read-only and with replay, not a live run of the agents.
 
 ### Event types
 
@@ -45,11 +49,11 @@ Every event has the fields `waveId`, `seq`, `ts`, `actor`, `type` and `payload`.
 
 | Type | Appended when | Payload records | Actor |
 |---|---|---|---|
-| `wave.created` | A wave is created | title, Demo flag, the Human_Participant (`you`, "You") | `you` |
+| `wave.created` | A wave is created | title, Demo flag, Rules_Version (`rulesVersion`, an integer), the Human_Participant (`you`, "You") | `you` |
 | `participant.joined` | An Agent_Participant joins or rejoins | participantId, kind (`agent`), name, role | the joining agent |
 | `participant.left` | An Agent_Participant leaves | participantId | the leaving agent |
-| `entry.posted` | A participant posts an entry; creates revision 1 | entryId, kind, text, taskId, mentions, refs, basedOn | the Author |
-| `entry.edited` | A participant edits an entry; creates the next revision | entryId, revision, text, basedOn | the editor |
+| `entry.posted` | A participant posts an entry; creates revision 1 | entryId, kind, text, taskId, mentions, refs, basedOn, and `idempotencyKey` when the post carried an Idempotency_Key | the Author |
+| `entry.edited` | A participant edits an entry; creates the next revision | entryId, revision, text, basedOn, and `idempotencyKey` when the edit carried an Idempotency_Key | the editor |
 | `task.claimed` | A claim succeeds | taskId | the claimer |
 | `claim.rejected` | A claim loses | taskId, reason (`already_claimed` or `already_completed`), by | the participant whose claim lost |
 | `claim.released` | The claimer gives a task back, or leaves the wave | taskId | the claimer |
@@ -63,7 +67,7 @@ The first twelve types come from ADR 0002. `wave.archived` is added by D8.
 
 ### Limits
 
-Requirements refer to these names. Each limit is a constant in the Shared_Package, so changing one is a code change. Values marked "fixed" come from an Accepted ADR; the design phase may tune the others. Text lengths count UTF-16 code units, as JavaScript's string length does.
+Requirements refer to these names. Each limit is a constant in the Shared_Package, so changing one is a code change. Values marked "fixed" come from an Accepted ADR; the design phase may tune the others. A limit that the acceptance rules check belongs to a Rules_Version, so once production holds data the limit may only get looser within that version (D13). Text lengths count UTF-16 code units, as JavaScript's string length does.
 
 | Name | Value | Why or how measured |
 |---|---|---|
@@ -76,6 +80,7 @@ Requirements refer to these names. Each limit is a constant in the Shared_Packag
 | Max_Role_Chars | 80 | |
 | Max_Participants_Per_Wave | 32 | Counts the Human_Participant and every Agent_Participant that has joined, including agents that left. Room for the 20-agent claim demo (F20) |
 | Max_Links_Per_Entry | 32 | Applies to `mentions` and to `refs`, separately |
+| Max_Idempotency_Key_Chars | 64 | Room for a UUID (36 characters) with a prefix |
 | Claim_Idle_Timeout | 10 minutes | ADR 0003 (proposed) |
 | Claim_Expiry_Tolerance | 60 seconds | |
 | Live_Update_Latency | 1 second, for at least 95% of Operations | From the Operation's commit until the event is in the Client_Log, over 100 Operations, from a test browser in the deployment's region |
@@ -85,6 +90,7 @@ Requirements refer to these names. Each limit is a constant in the Shared_Packag
 | Demo_Wave_Lifetime | 24 hours after creation | Fixed: ADR 0011 |
 | Cleanup_Tolerance | 1 hour | |
 | Visitor_Session_Lifetime | 60 days after the session's last request | Covers the judging period, 16 December 2026 to 29 January 2027 (ADR 0011) |
+| Session_Issuance_Limit | 1,000 newly issued Visitor_Sessions per hour, across the deployment | Recognizing an existing Visitor_Session does not count. When the limit is used up, the request gets `rate_limited` with the seconds to wait, and the browser retries after that delay (ADR 0012) |
 | Visitor_Demo_Limit | 3 Demo_Waves per minute and 30 per 24 hours, per Visitor_Session | |
 | Visitor_Wave_Limit | 10 non-demo waves per hour, per Visitor_Session | |
 | Visitor_Write_Limit | 60 calls of Appending Public_Operations per minute, per Visitor_Session | |
@@ -92,9 +98,13 @@ Requirements refer to these names. Each limit is a constant in the Shared_Packag
 | Global_Wave_Limit | 100 non-demo waves per 24 hours | |
 | Global_Write_Limit | 3,000 calls of Appending Public_Operations per 24 hours | |
 | Global_Agent_Write_Limit | 3,000 accepted Internal_Operations acting as Agent_Participants in non-demo waves, per 24 hours | |
-| Max_Non_Demo_Total_Bytes | 100 MiB of Serialized_Size across all non-demo waves | |
+| Global_Demo_Write_Limit | 20,000 accepted Internal_Operations that join, leave, post, edit, claim, release, complete or deliver in Demo_Waves, per 24 hours | Bounds the writes to Demo_Waves, which Global_Agent_Write_Limit does not cover. Demo_Wave creation counts toward Global_Demo_Limit instead |
+| Max_Non_Demo_Total_Bytes | 100 MiB of Serialized_Size across all non-demo waves | Checked against the Non_Demo_Total (Requirement 22.8) |
+| Total_Sweep_Interval | 30 minutes | How often Wave_Core recomputes the Non_Demo_Total (Requirement 22.12) |
 
-Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls a month, 0.5 GB of storage): one accepted write costs about 3 function calls, counting the mutation and the live updates it causes, and one demo run costs about 35. The worst case is then about 0.7M function calls in 30 days, with at most about 140 MiB of Serialized_Size stored. scout re-checks the current Free plan before the design phase.
+Hosting: the public site runs on Convex Cloud's Starter plan. Starter includes the Free plan's monthly allowances (1M function calls, 0.5 GB of database storage and 1 GB of database I/O) and keeps serving past them, billing $2.20 per extra 1M function calls, $0.22 per extra GB of database I/O and $0.22 per extra GB-month of storage ([Convex limits](https://docs.convex.dev/production/state/limits), checked 2026-12-04). Development and the Dev deployment can stay on the Free plan. Self-hosting the open-source Convex backend ([self-hosting docs](https://docs.convex.dev/self-hosting)) is a documented alternative, not the judged deployment.
+
+Budget: the rate limits and caps guard against abuse and runaway spend; they are not sized to fit the Free plan. At these caps, one accepted write costs about 3 function calls, counting the mutation and the live updates it causes, and one demo run costs about 35. The worst case is then about 0.7M function calls in 30 days, plus up to about 1.8M more when Global_Demo_Write_Limit is used up every day (20,000 accepted writes at about 3 calls each). At most about 180 MiB of Serialized_Size is stored, plus the non-demo overshoot that Requirement 22.8 allows: 100 MiB of non-demo waves plus about 300 Demo_Waves at Max_Demo_Wave_Bytes, because Cap_Windows let up to about twice Global_Demo_Limit through within one Demo_Wave_Lifetime plus Cleanup_Tolerance. The design computes the worst-case database I/O as well as function calls and storage, and gives the worst-case monthly cost at the caps.
 
 ### Feature coverage
 
@@ -114,7 +124,7 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
 | F15 Event log and export | 19, 20 |
 | F20 Claim stress demo | 6, 9 |
 | F22 Abuse protection | 21, 22, 23 |
-| wave-agents needs (F7, F16 to F19) | 3, 6, 7, 12, 24 |
+| wave-agents needs (F7, F16 to F19) | 3, 6, 7, 12, 24, 26 |
 
 ## Glossary
 
@@ -124,6 +134,7 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
 - **Wave_Id**: the identifier of a wave, used in the wave's link.
 - **Demo_Wave**: a wave that Wave_Core creates for one Visitor_Session when a visitor clicks "Run the demo". wave-agents owns that browser-callable Operation, which passes the caller's Visitor_Session to Wave_Core's Internal_Operation for creating a Demo_Wave. The `wave.created` event of a Demo_Wave has the Demo flag set.
 - **Demo flag**: the true or false value in `wave.created` that marks a Demo_Wave.
+- **Canonical_Demo_Wave**: the one non-demo wave titled "Launch brief" that the Operator creates and fills with the Reference_Scene through Internal_Operations. The Canonical_Demo_Wave is not a Demo_Wave and has no Owner. When Visitor_Demo_Limit, Global_Demo_Limit or Global_Demo_Write_Limit stops a Demo_Wave creation, wave-agents' "Run the demo" Operation opens the Canonical_Demo_Wave read-only, with replay, instead.
 - **Wave record**: anything Wave_Core stores for a wave besides the wave's events, such as the wave's summary, the seq counter and scheduled expiry checks.
 - **Operator**: the project maintainers, acting through Convex's dashboard or CLI.
 - **Visitor**: a person using the public site in one browser profile, without an account.
@@ -169,12 +180,16 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
 - **Internal_Operation**: an Operation that only server-side code can call: wave-agents' MCP endpoint and scripted agents, Wave_Core's scheduled jobs, test scripts on the dev deployment, and the Operator.
 - **Outcome**: what an Operation returns: success with data, a Claim_Result, or an Error_Code.
 - **Error_Code**: one of the codes in Requirement 3.
+- **Idempotency_Key**: an optional string that a caller passes to an Internal_Operation that posts or edits an entry, so that a retry of the call returns the first call's Outcome (Requirement 26). A key is unique per wave and Actor.
+- **Cap_Window**: the 24-hour window that each global cap in Requirement 22 criteria 4 to 7 and 10 counts over. Wave_Core enforces each such cap either as a fixed 24-hour window, used up when the window has counted the cap, or as a token bucket that holds the cap and refills the cap over 24 hours, used up when the bucket is empty.
+- **Non_Demo_Total**: the total Serialized_Size of all non-demo waves, as Wave_Core last recomputed the total. Max_Non_Demo_Total_Bytes is checked against the Non_Demo_Total.
 - **Fold**: the pure function `fold(events) → Wave_State` in the Shared_Package (ADR 0002).
 - **Apply**: the function that applies one event to a Wave_State. Fold applies each event, in seq order, to the Empty_State.
 - **Empty_State**: the Wave_State of zero events: no wave, no participants and no entries.
 - **Wave_State**: the state Fold computes, described in Requirement 2.
 - **Live state**: the Fold of all of a wave's events. wave-ui calls this "live".
-- **Valid_Log**: a list of events that Wave_Core could have appended to one wave: one `waveId`, seq 1 to n in order, each `ts` at or after the previous one, and each event allowed by the acceptance rules of Requirements 5 to 15 and the event cap in Requirement 21, given the events before it.
+- **Valid_Log**: a list of events that Wave_Core could have appended to one wave: one `waveId`, seq 1 to n in order, each `ts` at or after the previous one, and each event allowed by the acceptance rules of Requirements 5 to 15 and the event cap in Requirement 21, as they stand in the wave's Rules_Version, given the events before it.
+- **Rules_Version**: the integer in a wave's `wave.created` event that names the set of acceptance rules and limits the wave was created under. The Shared_Package keeps each Rules_Version's rules and limits, and new waves get the current Rules_Version.
 - **Log_Error**: the error Fold raises for a list of events that is not a Valid_Log.
 - **Replay**: the function that returns the Wave_State after the first N events of a wave, called "replay at N".
 - **Agent_View**: the function that computes "view as" one Agent_Participant at event N.
@@ -227,10 +242,14 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
 9. THE Fold SHALL include in the Wave_State the Read_Set of each Agent_Participant, with the seq of the Read_Event for each revision.
 10. THE Fold SHALL include in the Wave_State the Stale_Flag of each entry whose current revision is stale, as defined in Requirements 14 and 15.
 11. IF the events passed to the Fold are not numbered 1 to N in order, carry more than one `waveId`, or include a `ts` lower than the previous event's `ts`, THEN THE Fold SHALL raise a Log_Error that names the seq of the first such event.
-12. IF an event breaks the acceptance rules of Requirements 5 to 15 or the event cap in Requirement 21, given the events before the event, THEN THE Fold SHALL raise a Log_Error that names the event's seq and the rule.
+12. IF an event breaks the acceptance rules of Requirements 5 to 15 or the event cap in Requirement 21, as they stand in the wave's Rules_Version, given the events before the event, THEN THE Fold SHALL raise a Log_Error that names the event's seq and the rule.
 13. FOR ALL Operation sequences, Fold of the Event_Log that Wave_Core produced SHALL raise no Log_Error (property).
 14. THE Wave_Core SHALL compute Wave_States with the same Fold from the Shared_Package that the browser uses.
 15. THE Fold SHALL compute the Wave_State of a wave with Max_Events_Per_Wave events within Fold_Time_Limit when run inside Wave_Core.
+16. WHEN Wave_Core appends a `wave.created` event, THE Wave_Core SHALL set the event's Rules_Version to the current Rules_Version.
+17. THE Fold SHALL check each wave's events against the acceptance rules and limits of the Rules_Version in the wave's `wave.created` event.
+18. THE Wave_Core SHALL accept or reject each Operation on a wave under the acceptance rules and limits of the Rules_Version in the wave's `wave.created` event.
+19. WHEN the Fold receives the events of a stored wave that an earlier release of Wave_Core appended, whether the wave's Rules_Version is the current one or an earlier one, THE Fold SHALL return the wave's Wave_State without a Log_Error.
 
 ### Requirement 3: Operations, outcomes and errors
 
@@ -251,14 +270,15 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
    - `not_stale` and `flag_changed`: the review conditions in Requirement 15. `flag_changed` is returned with the current Stale_Flag.
    - `wave_archived`, `wave_full` and `too_many_participants`.
    - `rate_limited`: returned with the seconds until the next allowed attempt.
-   - `limit_reached`: a global cap in Requirement 22 is reached.
+   - `limit_reached`: a global cap in Requirement 22 other than Session_Issuance_Limit is reached.
 4. FOR ALL Operation sequences, each rejected Operation SHALL leave the Event_Log unchanged (property).
-5. THE Wave_Core SHALL provide Public_Operations to create a non-demo wave, list the Visitor_Session's waves, open a wave, post an entry, edit an entry, claim a task, release a task, complete a task, mark a Stale_Flag as reviewed, and archive a wave.
-6. THE Wave_Core SHALL provide Internal_Operations to create a Demo_Wave for a Visitor_Session, join, leave, post, edit, claim with optional entries to deliver, release, complete, and deliver entries.
-7. WHEN an Operation succeeds, THE Wave_Core SHALL return the Wave_Id for a created wave, the Entry_Id, revision and seq for a post or an edit, the Claim_Result for a claim, the returned entries with their revisions for a Delivery, and the events plus whether the caller's Visitor_Session is the Owner for an opened wave.
+5. THE Wave_Core SHALL provide Public_Operations to issue or recognize a Visitor_Session, create a non-demo wave, list the Visitor_Session's waves, open a wave, report whether the caller's Visitor_Session owns a wave, post an entry, edit an entry, claim a task, release a task, complete a task, mark a Stale_Flag as reviewed, and archive a wave.
+6. THE Wave_Core SHALL provide Internal_Operations to create a Demo_Wave for a Visitor_Session, join, leave, post, edit, claim with optional entries to deliver, release, complete, deliver entries, list the tasks a participant holds, list the entries linked to a task, and list the entries that mention a participant, and Internal_Operations for the Operator to create the Canonical_Demo_Wave, delete a wave, and reset a named limit in Requirement 22.
+7. WHEN an Operation succeeds, THE Wave_Core SHALL return the Wave_Id for a created wave, the Entry_Id, revision and seq for a post or an edit, the Claim_Result for a claim, the returned entries with their revisions for a Delivery, and the wave's events for an opened wave.
 8. THE Wave_Core SHALL let an Internal_Operation act as any participant of the wave under the acceptance rules.
 9. THE Wave_Core SHALL expose Internal_Operations to server-side code only.
 10. FOR ALL Operation sequences applied to two new waves, THE Wave_Core SHALL return equal Outcomes and append events that are equal apart from `waveId` and `ts` (property).
+11. WHEN a caller asks whether the caller's Visitor_Session owns a wave, THE Wave_Core SHALL return true when the caller's Visitor_Session is the wave's Owner, and false otherwise, including when the caller has no Visitor_Session.
 
 ### Requirement 4: Visitor sessions and wave ownership
 
@@ -514,7 +534,7 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
 
 ### Requirement 21: Size limits
 
-**User Story:** As the Operator of the public demo, I want hard caps on what one wave can hold, so that one wave can't exhaust the free plan or slow every fold.
+**User Story:** As the Operator of the public demo, I want hard caps on what one wave can hold, so that one wave can't run up storage and database I/O costs or slow every fold.
 
 #### Acceptance Criteria
 
@@ -525,23 +545,27 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
 
 ### Requirement 22: Rate limits and global caps
 
-**User Story:** As the Operator, I want limits on how fast visitors and agents can create and change waves, so that the public demo stays within the free plan through the judging period.
+**User Story:** As the Operator, I want limits on how fast visitors and agents can create and change waves, so that abuse can't run up the public demo's spend through the judging period.
 
 #### Acceptance Criteria
 
 1. IF Wave_Core has created Visitor_Demo_Limit Demo_Waves for a Visitor_Session within the limit's period, THEN THE Wave_Core SHALL reject the next Demo_Wave creation for that Visitor_Session with `rate_limited`.
 2. IF a Visitor_Session has created Visitor_Wave_Limit non-demo waves within the limit's period, THEN THE Wave_Core SHALL reject the next creation with `rate_limited`.
 3. IF a Visitor_Session has made Visitor_Write_Limit calls of Appending Public_Operations within the limit's period, THEN THE Wave_Core SHALL reject the next call with `rate_limited`.
-4. IF Global_Demo_Limit Demo_Waves have been created in the last 24 hours, THEN THE Wave_Core SHALL reject new Demo_Waves with `limit_reached`.
-5. IF Global_Wave_Limit non-demo waves have been created in the last 24 hours, THEN THE Wave_Core SHALL reject new non-demo waves with `limit_reached`.
-6. IF Global_Write_Limit calls of Appending Public_Operations have been made in the last 24 hours, THEN THE Wave_Core SHALL reject further calls with `limit_reached`.
-7. IF Global_Agent_Write_Limit Internal_Operations acting as Agent_Participants in non-demo waves have been accepted in the last 24 hours, THEN THE Wave_Core SHALL reject further such Operations with `limit_reached`.
-8. IF an Operation would make the total Serialized_Size of all non-demo waves larger than Max_Non_Demo_Total_Bytes, THEN THE Wave_Core SHALL reject the Operation with `limit_reached`.
+4. IF Global_Demo_Limit is used up in the current Cap_Window, THEN THE Wave_Core SHALL reject new Demo_Waves with `limit_reached`.
+5. IF Global_Wave_Limit is used up in the current Cap_Window, THEN THE Wave_Core SHALL reject new non-demo waves with `limit_reached`.
+6. IF Global_Write_Limit is used up in the current Cap_Window, THEN THE Wave_Core SHALL reject further calls of Appending Public_Operations with `limit_reached`.
+7. IF Global_Agent_Write_Limit is used up in the current Cap_Window, THEN THE Wave_Core SHALL reject further Internal_Operations acting as Agent_Participants in non-demo waves with `limit_reached`.
+8. IF the Non_Demo_Total is at or above Max_Non_Demo_Total_Bytes, THEN THE Wave_Core SHALL reject each Operation that would append an event to a non-demo wave with `limit_reached`.
 9. THE Wave_Core SHALL apply Visitor_Session limits to Appending Public_Operations and to Demo_Wave creation only, so that scripted demo steps acting as the Human_Participant count toward no Visitor_Session limit.
+10. IF Global_Demo_Write_Limit is used up in the current Cap_Window, THEN THE Wave_Core SHALL reject new Demo_Waves, and further Internal_Operations that join, leave, post, edit, claim, release, complete or deliver in Demo_Waves, with `limit_reached`.
+11. IF Session_Issuance_Limit is used up within the limit's period, THEN THE Wave_Core SHALL answer a request that would issue a new Visitor_Session with `rate_limited` and the seconds until the next allowed attempt, instead of issuing a Visitor_Session.
+12. THE Wave_Core SHALL recompute the Non_Demo_Total from the stored non-demo waves at least once every Total_Sweep_Interval.
+13. WHEN the Operator resets a limit named in criteria 1 to 7, 10 or 11, THE Wave_Core SHALL restore the limit's full allowance, for the Visitor_Session the Operator names when the limit is a Visitor_Session limit, and for the whole deployment when the limit is global.
 
 ### Requirement 23: Demo wave cleanup
 
-**User Story:** As the Operator, I want demo waves deleted on a schedule, so that storage stays within the free plan.
+**User Story:** As the Operator, I want demo waves deleted on a schedule, so that storage holds only recent demo waves.
 
 #### Acceptance Criteria
 
@@ -549,6 +573,7 @@ Budget at these caps, using the Free plan figures in ADR 0001 (1M function calls
 2. WHEN Wave_Core deletes a Demo_Wave, THE Wave_Core SHALL delete the wave's events and every Wave record of the wave.
 3. WHEN a caller opens a deleted wave, THE Wave_Core SHALL return `not_found`.
 4. THE Wave_Core SHALL keep every non-demo wave until the Operator deletes the wave.
+5. WHEN Wave_Core deletes Demo_Waves under criterion 1, THE Wave_Core SHALL keep the Canonical_Demo_Wave.
 
 ### Requirement 24: Reference demo scene
 
@@ -576,6 +601,8 @@ The fixture text and timing belong to wave-agents; the strings here are examples
 6. WHEN the Agent_View for Writer is computed at the seq of the draft's `entry.posted`, THE Agent_View SHALL show the task and the finding's revision 1 as not ghosts and the finding's revision 2 as a Ghost_Revision.
 7. WHEN step 7 completes, THE Fold SHALL include the draft's revision 1 in Reviewer's Read_Set.
 8. WHEN the Reference_Scene runs on two new waves, THE Wave_Core SHALL produce Event_Logs that are equal apart from `waveId` and `ts`.
+9. WHEN the Operator creates the Canonical_Demo_Wave, THE Wave_Core SHALL append `wave.created` with the title "Launch brief" and the Demo flag set to false.
+10. IF a call of an Appending Public_Operation targets the Canonical_Demo_Wave, THEN THE Wave_Core SHALL reject the call with `not_owner`.
 
 ### Requirement 25: Property-based tests
 
@@ -590,3 +617,19 @@ The fixture text and timing belong to wave-agents; the strings here are examples
 5. THE Test_Suite SHALL run every property-based test as part of the project's default test command, as a required check.
 6. THE Test_Suite SHALL check Requirement 24 as an example-based test.
 7. THE Test_Suite SHALL run criteria 1.11 and 9.10 against the Dev deployment, never against production, as required integration checks.
+8. THE Test_Suite SHALL check criterion 2.19 as a required example-based test that folds logs exported from earlier releases, with at least one log for each Rules_Version.
+
+### Requirement 26: Idempotent agent retries
+
+**User Story:** As an agent developer, I want a retried post or edit to return the first call's Outcome instead of appending again, so that a response lost over HTTP doesn't duplicate an entry in the log.
+
+#### Acceptance Criteria
+
+1. THE Wave_Core SHALL accept an optional Idempotency_Key on the Internal_Operations that post or edit an entry.
+2. IF an Idempotency_Key has no non-whitespace character or is longer than Max_Idempotency_Key_Chars, THEN THE Wave_Core SHALL reject the Operation with `invalid_input`.
+3. WHEN a post or edit carries an Idempotency_Key that the same Actor used in an earlier accepted post or edit in the same wave, THE Wave_Core SHALL return the earlier Operation's Outcome and append no event, even when the arguments differ.
+4. THE Wave_Core SHALL apply criterion 3 before the Acceptance rules and the limits in Requirement 22, so that a retry returns the earlier Outcome even after the Actor has left, the wave is archived or a limit is reached.
+5. WHEN a post or edit that carries an Idempotency_Key is rejected, THE Wave_Core SHALL treat a later Operation with the same key as a new Operation.
+6. THE Wave_Core SHALL match an Idempotency_Key only against keys used by the same Actor in the same wave.
+7. THE Wave_Core SHALL keep each Idempotency_Key of an accepted post or edit, with the Operation's Outcome, for as long as the wave is stored.
+8. FOR ALL Operation sequences, a post or edit that carries an Idempotency_Key the same Actor used in an earlier accepted post or edit in the same wave SHALL append no event (property).

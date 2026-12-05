@@ -105,3 +105,15 @@ Raw material for the Devpost "How we used Kiro" write-up and the blog post. Entr
 - **Kiro:** spec, MCP
 - **What we did:** Checked the wave-core requirements' budget against the Convex limits page read through the Parallel search MCP server earlier today.
 - **Result:** The budget counts function calls and storage. The Free plan also caps database I/O at 1 GB a month (docs.convex.dev/production/state/limits, checked 2026-12-04). A design where every write re-reads the whole wave would exceed that long before the function-call budget runs out. Carried into the design phase as a constraint.
+
+### 2026-12-05 09:49 · Log quality over the Free plan: Starter hosting, fold in every write
+- **Kiro:** spec, MCP
+- **What we did:** The first design kept database I/O inside the Free plan with projection tables. The user asked why the free tier should shape the design. Production moved to Convex Cloud's Starter plan, and the design went back to the Accepted ADRs: every mutation folds the wave's log and checks one shared set of rules. ADRs 0001 and 0011 were updated, and ADR 0012 records server-issued visitor sessions.
+- **Result:** One copy of the rules instead of three. Checking Convex Auth's CHANGELOG showed that 2.0.0 removed anonymous sign-in, and reading the `convex-helpers` source through Context7 showed that its SessionProvider creates ids in the browser, so the spec issues session tokens from the server. Agent posts and edits gained idempotency keys so retries over HTTP never duplicate entries. The worst-case bill at the caps is about $18 a month with Convex usage limits set.
+- **Quote:** "prefer to focus on quality of logs"
+
+### 2026-12-05 09:49 · Two goldfish rounds on the wave-core design
+- **Kiro:** custom agent, spec, PBT
+- **What we did:** Ran `goldfish` with the design and consistency lenses in parallel, fixed the findings, then ran both again on the revision.
+- **Result:** Round 1 found two Blockers: the projection tables quietly reversed Accepted ADRs 0002 and 0003, and rejected calls threw an error that rolled back the rate limiter, so they never counted. Round 2 found two more: the write path folded the whole wave before checking limits, so rate-limited calls still read up to 1 MiB; and a keyed edit that appends no event left no record of its key. Round 2 also caught that using the production `fold` as the property-test oracle was tautological, so rule properties now compute expected values straight from the events. Notes are in `docs/reviews/2026-12-04-wave-core-design.md`.
+- **Takeaway:** Re-review after a fix. The first fix introduced the next round's Blockers.

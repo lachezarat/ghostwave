@@ -15,6 +15,7 @@ Each record states one decision, why it was made, and what it costs. **Accepted*
 | [0009](0009-frontend-stack.md) | Vite, React, Tailwind v4 and shadcn/ui, themed from DESIGN.md | Proposed |
 | [0010](0010-chat-ui-shadcn-chat-components.md) | The chat uses shadcn's chat components, not assistant-ui | Proposed |
 | [0011](0011-hosting-netlify-convex.md) | Netlify hosts the frontend, Convex Cloud the backend | Accepted |
+| [0012](0012-visitor-sessions.md) | Visitor sessions are tokens issued by Wave_Core | Accepted |
 
 Template for a new record:
 
